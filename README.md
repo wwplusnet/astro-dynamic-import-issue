@@ -70,6 +70,9 @@ pnpm build
 
 # Preview production build
 pnpm preview
+
+# Quick test (build and run server)
+pnpm run build && node dist\server\entry.mjs
 ```
 
 The development server will start at `http://localhost:4321`
