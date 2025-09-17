@@ -1,0 +1,33 @@
+---
+import Component1 from "../components/Component1.astro";
+import Component2 from "../components/Component2.astro";
+import Component3 from "../components/Component3.astro";
+import Component4 from "../components/Component4.astro";
+import Component5 from "../components/Component5.astro";
+import Component6 from "../components/Component6.astro";
+
+const { pathname } = Astro.params;
+
+const mapComponent = {
+  "1": Component1,
+  "2": Component2,
+  "3": Component3,
+  "4": Component4,
+  "5": Component5,
+  "6": Component6,
+};
+const Component = pathname
+  ? mapComponent[pathname as keyof typeof mapComponent]
+  : Component1;
+---
+
+<h1>Hello world</h1>
+{[1, 2, 3, 4, 5, 6].map((item) => <a href={`/${item}`}>Go to {item}</a>)}
+<Component />
+
+<style>
+  a {
+    display: block;
+    margin-bottom: 10px;
+  }
+</style>
