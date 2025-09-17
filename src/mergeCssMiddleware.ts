@@ -1,3 +1,4 @@
+import type { RewritePayload } from "astro";
 import { hash } from "crypto";
 import fs from "fs";
 import path from "path";
@@ -46,7 +47,7 @@ function getCssContentFromName(name: string) {
 
 export async function mergeCssMiddleware(
   request: Request,
-  next: () => Promise<Response>
+  next: (rewritePayload?: RewritePayload) => Promise<Response>
 ): Promise<Response> {
   const url = new URL(request.url);
 
