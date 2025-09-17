@@ -3,20 +3,55 @@ import { hash } from "crypto";
 import fs from "fs";
 import path from "path";
 
-// TODO: memory leak: if every page has different css links, it will leak memory
-// TODO: some css is global, so we need add to global.css and import it in each page
+// change it for global.css
+function isMergeToGlobalCss(cssLink: string): boolean {
+  return cssLink.includes("Nav_") || cssLink.includes("Footer_");
+}
+
 // TODO: CSS load order may break the display
-const mapMergeCssNameToCssContent = new Map<string, string>();
+const mapMergeCssNameToFilePath = new Map<string, string[]>();
+const mapFilePathToCssContent = new Map<string, string>();
+
+// all file css in dist/client/_astro/*.css => map
+const cssFilePaths = fs
+  .readdirSync(path.resolve("dist", "client", "_astro"))
+  .filter((file) => file.endsWith(".css"))
+  .map((el) => path.resolve("dist", "client", "_astro", el));
+
+cssFilePaths.forEach((el) =>
+  mapFilePathToCssContent.set(el, fs.readFileSync(el, "utf-8"))
+);
+
+function getFilePathsFromHref(href: string): string {
+  return path.resolve("dist", "client", ...href.split("/"));
+}
+
+const globalFilePaths = cssFilePaths.filter((el) => isMergeToGlobalCss(el));
+const mergeGlobalCssName = ".merge.global." + simpleHashForCss(globalFilePaths);
+mapMergeCssNameToFilePath.set(mergeGlobalCssName, globalFilePaths);
 
 // css merge like this: /_astro/.merge.[hashid].css
 export const onRequest = defineMiddleware(async (context, next) => {
   const { url } = context;
 
+  if (/.*\.merge\.global\.[a-z0-9]+\.css/.test(url.pathname)) {
+    const name = url.pathname.match(
+      /\/_astro\/(\.merge\.global\.[a-z0-9]+)\.css/
+    )?.[1]!;
+    const cssContent = getCssContentFromName(name)!;
+    return new Response(cssContent, {
+      headers: {
+        "Content-Type": "text/css",
+        "Content-Length": cssContent.length.toString() || "0",
+      },
+    });
+  }
+
   if (/.*\.merge\.[a-z0-9]+\.css/.test(url.pathname)) {
     const name = url.pathname.match(
       /\/_astro\/(\.merge\.[a-z0-9]+)\.css/
     )?.[1]!;
-    const cssContent = mapMergeCssNameToCssContent.get(name)!;
+    const cssContent = getCssContentFromName(name)!;
 
     return new Response(cssContent, {
       headers: {
@@ -46,24 +81,27 @@ export const onRequest = defineMiddleware(async (context, next) => {
     });
   }
 
-  const cssFilePaths = await Promise.all(
-    cssLinks.map((href) => path.resolve("dist", "client", ...href.split("/")))
+  const cssLinksNotGlobal: string[] = cssLinks.filter(
+    (href) => !isMergeToGlobalCss(href)
   );
-  const mergeCssName = ".merge." + simpleHashForCss(cssLinks);
 
-  if (!mapMergeCssNameToCssContent.has(mergeCssName)) {
-    const cssContents = await Promise.all(
-      cssFilePaths.map((filePath) => fs.promises.readFile(filePath, "utf-8"))
+  const mergeCssName =
+    cssLinksNotGlobal.length > 0
+      ? ".merge." + simpleHashForCss(cssLinksNotGlobal)
+      : "";
+
+  if (mergeCssName) {
+    const cssFilePaths = cssLinksNotGlobal.map(getFilePathsFromHref);
+    mapMergeCssNameToFilePath.set(mergeCssName, cssFilePaths);
+    html = html.replace(
+      "</head>",
+      `<link rel="stylesheet" href="/_astro/${mergeCssName}.css"></head>`
     );
-
-    const mergeCss = cssContents.join("");
-    mapMergeCssNameToCssContent.set(mergeCssName, mergeCss);
   }
 
-  // insert to head
   html = html.replace(
     "</head>",
-    `<link rel="stylesheet" href="/_astro/${mergeCssName}.css"></head>`
+    `<link rel="stylesheet" href="/_astro/${mergeGlobalCssName}.css"></head>`
   );
 
   return new Response(html, {
@@ -83,4 +121,11 @@ function simpleHashForCss(cssLinks: string[]) {
   const str = cssLinks.toSorted((a, b) => a.localeCompare(b)).join("");
 
   return hash("sha256", str).slice(0, 8);
+}
+
+function getCssContentFromName(name: string) {
+  const cssFilepaths = mapMergeCssNameToFilePath.get(name)!;
+  return cssFilepaths
+    .map((filepath) => mapFilePathToCssContent.get(filepath)!)
+    .join("");
 }
