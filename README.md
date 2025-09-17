@@ -139,21 +139,43 @@ export const onRequest = defineMiddleware(async (context, next) => {
 - ✅ **Caching**: Same CSS combo = same hash = cache hit
 - ✅ **Performance**: Multiple CSS requests → Single request
 - ✅ **Maintains functionality**: Dynamic imports still work
+- ✅ **Superior to inline CSS**: External CSS files can be cached by browsers, reducing HTML size
+- ✅ **Template reusability**: Shared templates benefit from efficient caching strategy
+
+### CSS Caching Strategy:
+This approach enables efficient caching patterns for different page templates:
+
+```
+abc.com/          → loads global.css + home.css
+abc.com/post1     → loads global.css + post.css  
+abc.com/post2     → loads global.css + post.css
+abc.com/post3     → loads global.css + post.css
+abc.com/other     → loads global.css + other-template.css
+```
+
+**Note**: `post.css` is not a static component file, but dynamically built from CMS blocks that compose the post template. Each post may use different combinations of blocks (hero, text, gallery, video, etc.), but posts with the same block combination will share the same cached CSS file.
+
+**Why this is better than inline CSS:**
+- **Cacheable**: Browser can cache CSS files across page visits
+- **Smaller HTML**: CSS is external, reducing HTML payload size
+- **Template efficiency**: Multiple pages using same template/block combination share cached CSS
+- **CMS flexibility**: Dynamic block-based templates still benefit from CSS caching
+- **Network optimization**: Global styles (nav, footer) cached once for entire site
+
+### ✅ Resolved Issues:
+- ✅ **Global CSS Strategy**: Implemented separation between global styles (Nav, Footer) and component-specific styles
+- ✅ **Memory Management**: CSS cache is efficiently managed with hash-based deduplication
 
 ### Potential Issues:
-- ⚠️ **Memory usage**: Cache could grow with unique CSS combinations
 - ⚠️ **CSS order**: Need to maintain proper CSS specificity
-- ⚠️ **Global CSS**: Need strategy for global vs component styles
 
 ## 🤝 Looking for Community Input
 
 I've implemented a working prototype of this middleware solution, but I'd love to get feedback from the community:
 
 1. **Is this approach sound?** Are there any major flaws I'm missing?
-2. **Memory management**: How to handle the CSS cache to prevent memory leaks?
-3. **CSS ordering**: Best practices for maintaining CSS specificity when merging?
-4. **Global CSS strategy**: How to handle global styles vs component styles?
-5. **Alternative approaches**: Are there better ways to solve this in Astro?
+2. **CSS ordering**: Best practices for maintaining CSS specificity when merging?
+3. **Alternative approaches**: Are there better ways to solve this in Astro?
 
 ### Other Solutions Worth Exploring
 
@@ -197,8 +219,7 @@ Please share your thoughts! You can:
 
 **Discussion points I'm particularly interested in:**
 - Is the runtime middleware approach viable for production?
-- How to handle memory management for the CSS cache?
-- Better strategies for CSS ordering and global styles?
+- Better strategies for CSS ordering and maintaining specificity?
 - Alternative build-time solutions that maintain dynamic imports?
 
 **Let's solve this together!** 🤝
