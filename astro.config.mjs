@@ -1,5 +1,6 @@
 // @ts-check
 import node from "@astrojs/node";
+import dynamicImport from "astro-dynamic-import";
 import global from "astro-global";
 import { defineConfig } from "astro/config";
 import { loadEnv } from "payload/node";
@@ -33,5 +34,5 @@ export default defineConfig({
 
   experimental: {},
 
-  integrations: [global()],
+  integrations: [global(), dynamicImport()],
 });

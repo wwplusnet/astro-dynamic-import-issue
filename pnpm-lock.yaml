@@ -35,6 +35,9 @@ importers:
       astro-adds-to-head:
         specifier: 1.0.0
         version: 1.0.0
+      astro-dynamic-import:
+        specifier: ^2.0.3
+        version: 2.0.3(astro@5.13.8(@types/node@24.5.1)(rollup@4.50.2)(tsx@4.20.3)(typescript@5.9.2))
       astro-global:
         specifier: 2.0.0
         version: 2.0.0(astro@5.13.8(@types/node@24.5.1)(rollup@4.50.2)(tsx@4.20.3)(typescript@5.9.2))
@@ -843,6 +846,11 @@ packages:
 
   astro-adds-to-head@1.0.0:
     resolution: {integrity: sha512-fatkcTF9F6OUUPuichhRH9Ou2jfBCxR6++9zIvmCdeotpFGFx0yv71KYb4nUu+ob5yqDqSNnfkwjOIZBnXcHDg==}
+
+  astro-dynamic-import@2.0.3:
+    resolution: {integrity: sha512-VpF/MVxZbu7tpivtwfbS7ehVF1F97AE4yl4YbfcRJ7usO9VhGgcFVFgWk7Ei5U5Aa020mP8VP5Q2he1JHLHwng==}
+    peerDependencies:
+      astro: 4 || 5
 
   astro-global@2.0.0:
     resolution: {integrity: sha512-St/FTJvRfVz7Krf83niYt5PAX0Xw9oF4tuEbZPJ8ZWeDL1leIN+jXHvd1sbfoEYW3YRDv2FZl3oKaryhE80Sog==}
@@ -3265,6 +3273,10 @@ snapshots:
   array-timsort@1.0.3: {}
 
   astro-adds-to-head@1.0.0: {}
+
+  astro-dynamic-import@2.0.3(astro@5.13.8(@types/node@24.5.1)(rollup@4.50.2)(tsx@4.20.3)(typescript@5.9.2)):
+    dependencies:
+      astro: 5.13.8(@types/node@24.5.1)(rollup@4.50.2)(tsx@4.20.3)(typescript@5.9.2)
 
   astro-global@2.0.0(astro@5.13.8(@types/node@24.5.1)(rollup@4.50.2)(tsx@4.20.3)(typescript@5.9.2)):
     dependencies:
