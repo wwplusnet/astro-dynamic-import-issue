@@ -94,10 +94,68 @@ The development server will start at `http://localhost:4321`
 - Improve Google Lighthouse scores
 - Maintain component-scoped styling
 
-## Potential Solutions to Explore
+## 💡 Proposed Solution: Runtime CSS Merging with Middleware
+
+I have an idea to solve this issue using **Astro Middleware** for runtime CSS merging. The approach works as follows:
+
+### How it Works:
+
+1. **Intercept HTML Response**: Middleware catches the HTML response before sending to browser
+2. **Extract CSS Links**: Parse and extract all `<link rel="stylesheet" href="/_astro/*.css">` from HTML
+3. **Merge CSS Content**: Read all individual CSS files and combine them into one
+4. **Generate Hash**: Create unique hash based on CSS file combination for caching
+5. **Virtual CSS Endpoint**: Serve merged CSS through virtual endpoint `/_astro/.merge.[hash].css`
+6. **Replace Links**: Remove individual CSS links and insert single merged CSS link
+
+### Implementation Preview:
+
+```typescript
+// Middleware intercepts CSS requests and HTML responses
+export const onRequest = defineMiddleware(async (context, next) => {
+  // Serve merged CSS files
+  if (/.*\.merge\.[a-z0-9]+\.css/.test(url.pathname)) {
+    return new Response(cachedMergedCSS, {
+      headers: { "Content-Type": "text/css" }
+    });
+  }
+  
+  // Process HTML and merge CSS links
+  const response = await next();
+  let html = await response.text();
+  
+  // Extract CSS links, merge content, replace with single link
+  // ... merging logic ...
+  
+  return new Response(modifiedHTML);
+});
+```
+
+### Benefits:
+- ✅ **Runtime solution**: No build-time changes needed
+- ✅ **Dynamic**: Works with any CSS combination
+- ✅ **Caching**: Same CSS combo = same hash = cache hit
+- ✅ **Performance**: Multiple CSS requests → Single request
+- ✅ **Maintains functionality**: Dynamic imports still work
+
+### Potential Issues:
+- ⚠️ **Memory usage**: Cache could grow with unique CSS combinations
+- ⚠️ **CSS order**: Need to maintain proper CSS specificity
+- ⚠️ **Global CSS**: Need strategy for global vs component styles
+
+## 🤝 Looking for Community Input
+
+I've implemented a working prototype of this middleware solution, but I'd love to get feedback from the community:
+
+1. **Is this approach sound?** Are there any major flaws I'm missing?
+2. **Memory management**: How to handle the CSS cache to prevent memory leaks?
+3. **CSS ordering**: Best practices for maintaining CSS specificity when merging?
+4. **Global CSS strategy**: How to handle global styles vs component styles?
+5. **Alternative approaches**: Are there better ways to solve this in Astro?
+
+### Other Solutions Worth Exploring
 
 1. **CSS Bundling Configuration**: Modify Vite/Astro build settings to group CSS files
-2. **Manual CSS Extraction**: Extract styles to shared CSS files
+2. **Manual CSS Extraction**: Extract styles to shared CSS files  
 3. **Build-time CSS Merging**: Custom build step to combine CSS files
 4. **Astro Integration**: Create custom integration for CSS bundling
 5. **Vite Plugin**: Use or create Vite plugin for CSS consolidation
@@ -110,6 +168,34 @@ The development server will start at `http://localhost:4321`
 - **Dynamic Loading**: astro-dynamic-import integration
 - **Build Tool**: Vite (underlying Astro build system)
 
-## Contributing
+## 🚀 Current Status
 
-If you have ideas or solutions for consolidating the CSS bundles while maintaining dynamic imports, please feel free to contribute!
+- ✅ **Problem identified**: Multiple CSS files causing performance issues
+- ✅ **Prototype implemented**: Runtime CSS merging middleware working
+- 🔄 **Seeking feedback**: Community input on approach and improvements
+- ⏳ **Next steps**: Refine solution based on community feedback
+
+## Contributing & Discussion
+
+**I'm looking for community input on this middleware approach!** 
+
+If you have experience with:
+- Astro middleware patterns
+- CSS bundling strategies  
+- Memory management in Node.js
+- Performance optimization techniques
+
+Please share your thoughts! You can:
+
+1. **Review the code** in `src/middleware.ts` 
+2. **Test the approach** by running this demo
+3. **Share feedback** on potential improvements
+4. **Suggest alternatives** if you know better solutions
+
+**Discussion points I'm particularly interested in:**
+- Is the runtime middleware approach viable for production?
+- How to handle memory management for the CSS cache?
+- Better strategies for CSS ordering and global styles?
+- Alternative build-time solutions that maintain dynamic imports?
+
+**Let's solve this together!** 🤝
