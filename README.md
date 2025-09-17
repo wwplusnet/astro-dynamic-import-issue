@@ -162,28 +162,9 @@ abc.com/other     → loads global.css + other-template.css
 - **CMS flexibility**: Dynamic block-based templates still benefit from CSS caching
 - **Network optimization**: Global styles (nav, footer) cached once for entire site
 
-### ✅ Resolved Issues:
-- ✅ **Global CSS Strategy**: Implemented separation between global styles (Nav, Footer) and component-specific styles
-- ✅ **Memory Management**: CSS cache is efficiently managed with hash-based deduplication
 
 ### Potential Issues:
 - ⚠️ **CSS order**: Need to maintain proper CSS specificity
-
-## 🤝 Looking for Community Input
-
-I've implemented a working prototype of this middleware solution, but I'd love to get feedback from the community:
-
-1. **Is this approach sound?** Are there any major flaws I'm missing?
-2. **CSS ordering**: Best practices for maintaining CSS specificity when merging?
-3. **Alternative approaches**: Are there better ways to solve this in Astro?
-
-### Other Solutions Worth Exploring
-
-1. **CSS Bundling Configuration**: Modify Vite/Astro build settings to group CSS files
-2. **Manual CSS Extraction**: Extract styles to shared CSS files  
-3. **Build-time CSS Merging**: Custom build step to combine CSS files
-4. **Astro Integration**: Create custom integration for CSS bundling
-5. **Vite Plugin**: Use or create Vite plugin for CSS consolidation
 
 ## Technical Details
 
@@ -191,7 +172,6 @@ I've implemented a working prototype of this middleware solution, but I'd love t
 - **Rendering**: Server-side rendering (SSR)
 - **Styling Strategy**: Class-based scoped styles
 - **Dynamic Loading**: astro-dynamic-import integration
-- **Build Tool**: Vite (underlying Astro build system)
 
 ## 🚀 Current Status
 
@@ -207,12 +187,11 @@ I've implemented a working prototype of this middleware solution, but I'd love t
 If you have experience with:
 - Astro middleware patterns
 - CSS bundling strategies  
-- Memory management in Node.js
 - Performance optimization techniques
 
 Please share your thoughts! You can:
 
-1. **Review the code** in `src/middleware.ts` 
+1. **Review the code** in `src/mergeCssMiddleware.ts` 
 2. **Test the approach** by running this demo
 3. **Share feedback** on potential improvements
 4. **Suggest alternatives** if you know better solutions
